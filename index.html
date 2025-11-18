@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TempMail - Disposable Email</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .welcome-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+        }
+
+        .welcome-card h2 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .email-section {
+            display: grid;
+            gap: 20px;
+        }
+
+        .address-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .address-header {
+            margin-bottom: 20px;
+        }
+
+        .address-header h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .email-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f5f5f5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            margin-bottom: 10px;
+        }
+
+        .email-display code {
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: 600;
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            border-color: #667eea;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-copy {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #667eea;
+            padding: 4px;
+            font-size: 1.2em;
+        }
+
+        .btn-copy:hover {
+            transform: scale(1.2);
+        }
+
+        .copied-text {
+            display: inline-block;
+            color: #4caf50;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .address-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .test-email-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .test-email-card h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input.textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .test-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .inbox-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .inbox-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .empty-inbox {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .email-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .email-item {
+            padding: 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .email-item:hover {
+            border-color: #667eea;
+            background: white;
+            transform: translateX(5px);
+        }
+
+        .email-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .email-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .email-item-header strong {
+            color: #333;
+        }
+
+        .email-time {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .email-item-subject {
+            color: #666;
+            font-size: 0.95em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .email-detail {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+
+        .email-detail h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .email-meta {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .email-meta div {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .email-meta strong {
+            color: #333;
+        }
+
+        .email-body {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📧 TempMail</h1>
+            <p>Disposable Email Addresses</p>
+        </header>
+
+        <div id="welcomeSection" class="welcome-section">
+            <div class="welcome-card">
+                <h2>Create a Temporary Email</h2>
+                <p>Generate a disposable email address instantly</p>
+                <button class="btn btn-primary" onclick="generateNewAddress()">Generate New Address</button>
+            </div>
+        </div>
+
+        <div id="emailSection" class="email-section hidden">
+            <div class="address-card">
+                <div class="address-header">
+                    <h3>Your Temporary Email</h3>
+                    <div class="email-display">
+                        <code id="emailAddress"></code>
+                        <button class="btn-copy" onclick="copyToClipboard()" title="Copy to clipboard">📋</button>
+                        <span id="copiedText" class="copied-text hidden">Copied!</span>
+                    </div>
+                </div>
+
+                <div class="address-actions">
+                    <button class="btn btn-secondary" onclick="fetchInbox()">🔄 Refresh</button>
+                    <button class="btn btn-secondary" onclick="toggleTestMode()">✉️ Test Email</button>
+                    <button class="btn btn-danger" onclick="deleteAddress()">🗑️ Delete</button>
+                    <button class="btn btn-primary" onclick="generateNewAddress()">➕ New Address</button>
+                </div>
+            </div>
+
+            <div id="testEmailCard" class="test-email-card hidden">
+                <h4>Send Test Email</h4>
+                <input type="email" id="testSender" placeholder="Sender email" class="input">
+                <input type="text" id="testSubject" placeholder="Subject" class="input">
+                <textarea id="testBody" placeholder="Email body" class="input textarea"></textarea>
+                <div class="test-actions">
+                    <button class="btn btn-primary" onclick="sendTestEmail()">Send</button>
+                    <button class="btn btn-secondary" onclick="toggleTestMode()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="inbox-section">
+                <h3>Inbox (<span id="emailCount">0</span>)</h3>
+                <div id="emptyInbox" class="empty-inbox">
+                    <p>No emails yet</p>
+                </div>
+                <div id="emailList" class="email-list hidden"></div>
+            </div>
+
+            <div id="emailDetail" class="email-detail hidden">
+                <h3 id="detailSubject"></h3>
+                <div class="email-meta">
+                    <div><strong>From:</strong> <span id="detailSender"></span></div>
+                    <div><strong>Date:</strong> <span id="detailDate"></span></div>
+                </div>
+                <div class="email-body" id="detailBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentAddress = null;
+        let emails = [];
+        let selectedEmail = null;
+        let refreshInterval = null;
+
+        async function generateNewAddress() {
+            try {
+                const response = await fetch(`${API_BASE}/generate`, { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentAddress = data;
+                    emails = [];
+                    selectedEmail = null;
+                    showEmailSection();
+                    startAutoRefresh();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error generating address: ' + error.message);
+            }
+        }
+
+        async function fetchInbox() {
+            if (!currentAddress) return;
+            try {
+                const response = await fetch(`${API_BASE}/inbox/${currentAddress.id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    emails = data.emails;
+                    renderInbox();
+                }
+            } catch (error) {
+                console.error('Error fetching inbox:', error);
+            }
+        }
+
+        async function fetchEmailContent(emailId) {
+            try {
+                const response = await fetch(`${API_BASE}/email/${emailId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    selectedEmail = data;
+                    renderEmailDetail();
+                }
+            } catch (error) {
+                alert('Error fetching email: ' + error.message);
+            }
+        }
+
+        async function deleteAddress() {
+            if (!confirm('Delete this address and all emails?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/delete/${currentAddress.id}`, { method: 'DELETE' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentAddress = null;
+                    emails = [];
+                    selectedEmail = null;
+                    hideEmailSection();
+                    stopAutoRefresh();
+                }
+            } catch (error) {
+                alert('Error deleting address: ' + error.message);
+            }
+        }
+
+        async function sendTestEmail() {
+            if (!currentAddress) return;
+            
+            const sender = document.getElementById('testSender').value;
+            const subject = document.getElementById('testSubject').value;
+            const body = document.getElementById('testBody').value;
+            
+            if (!sender || !subject) {
+                alert('Please fill in sender and subject');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/email/${currentAddress.id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sender, subject, body })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('testSender').value = '';
+                    document.getElementById('testSubject').value = '';
+                    document.getElementById('testBody').value = '';
+                    toggleTestMode();
+                    await fetchInbox();
+                }
+            } catch (error) {
+                alert('Error sending test email: ' + error.message);
+            }
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText(currentAddress.email);
+            const copiedText = document.getElementById('copiedText');
+            copiedText.classList.remove('hidden');
+            setTimeout(() => copiedText.classList.add('hidden'), 2000);
+        }
+
+        function toggleTestMode() {
+            document.getElementById('testEmailCard').classList.toggle('hidden');
+        }
+
+        function renderInbox() {
+            const emailList = document.getElementById('emailList');
+            const emptyInbox = document.getElementById('emptyInbox');
+            const emailCount = document.getElementById('emailCount');
+            
+            emailCount.textContent = emails.length;
+            
+            if (emails.length === 0) {
+                emailList.classList.add('hidden');
+                emptyInbox.classList.remove('hidden');
+            } else {
+                emptyInbox.classList.add('hidden');
+                emailList.innerHTML = emails.map(email => `
+                    <div class="email-item ${selectedEmail?.id === email.id ? 'selected' : ''}" onclick="fetchEmailContent('${email.id}')">
+                        <div class="email-item-header">
+                            <strong>${email.sender}</strong>
+                            <span class="email-time">${new Date(email.received_at).toLocaleTimeString()}</span>
+                        </div>
+                        <div class="email-item-subject">${email.subject}</div>
+                    </div>
+                `).join('');
+                emailList.classList.remove('hidden');
+            }
+        }
+
+        function renderEmailDetail() {
+            if (!selectedEmail) return;
+            
+            document.getElementById('detailSubject').textContent = selectedEmail.subject;
+            document.getElementById('detailSender').textContent = selectedEmail.sender;
+            document.getElementById('detailDate').textContent = new Date(selectedEmail.received_at).toLocaleString();
+            document.getElementById('detailBody').textContent = selectedEmail.body;
+            document.getElementById('emailDetail').classList.remove('hidden');
+            
+            renderInbox();
+        }
+
+        function showEmailSection() {
+            document.getElementById('welcomeSection').classList.add('hidden');
+            document.getElementById('emailSection').classList.remove('hidden');
+            document.getElementById('emailAddress').textContent = currentAddress.email;
+        }
+
+        function hideEmailSection() {
+            document.getElementById('emailSection').classList.add('hidden');
+            document.getElementById('welcomeSection').classList.remove('hidden');
+        }
+
+        function startAutoRefresh() {
+            stopAutoRefresh();
+            refreshInterval = setInterval(fetchInbox, 3000);
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        }
+    </script>
+</body>
+</html>
